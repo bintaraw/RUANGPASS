@@ -1,0 +1,125 @@
+/* =====================================================================
+   RUANGPAS - Gaya Global (mengikuti desain baru: slate navy + abu-abu)
+   ===================================================================== */
+:root {
+  /* Palet "Hijau Sage": hijau hutan yang tenang, sage lembut, dan krem */
+  --navy: #2E3A55;         /* teks gelap di atas latar putih (form, modal) */
+  --ink: #F1F5EC;          /* teks utama krem di atas latar gelap */
+  --gold: #B9D3A8;         /* aksen sage muda */
+  --coral: #8FB996;        /* aksen hijau mint lembut */
+  --night: #13261D;        /* hijau hutan gelap */
+  --plum: #2C4A3A;
+  --muted: rgba(241, 245, 236, .72);
+  --brand-green: #1DB954;  /* aksen logo RuangPas */
+
+  --emerald-brand: var(--brand-green);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  color: var(--ink);
+  background-color: var(--night);
+  /* Foto Tugu Jogja senja sebagai latar seluruh halaman, diberi lapisan warna senja */
+  background-image:
+    radial-gradient(120% 70% at 85% 0%, rgba(143, 185, 150, .22) 0%, rgba(143, 185, 150, 0) 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(185, 211, 168, .14) 0%, rgba(185, 211, 168, 0) 60%),
+    linear-gradient(180deg, rgba(17, 36, 27, .78) 0%, rgba(22, 44, 33, .85) 50%, rgba(15, 31, 23, .92) 100%),
+    url('../img/tugu-senja.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background-color: var(--gold); color: var(--night); }
+
+.text-ink { color: var(--ink); }
+.text-muted { color: var(--muted); }
+.text-navy { color: var(--navy); }
+.bg-ink { background-color: var(--night); }
+
+/* Panel kaca */
+.glass-panel {
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.glass-dark {
+  background: rgba(19, 38, 29, .94);
+  border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(14px);
+}
+
+.brand-word {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.shadow-soft { box-shadow: 0 10px 30px -5px rgba(46, 58, 85, 0.10); }
+.shadow-card { box-shadow: 0 8px 24px rgba(46, 58, 85, 0.06); }
+.shadow-pill { box-shadow: 0 12px 32px rgba(46, 58, 85, 0.12); }
+
+/* Tombol */
+.btn-ink {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--coral) 100%);
+  color: var(--night); font-weight: 600;
+  border-radius: 9999px;
+  box-shadow: 0 8px 22px -10px rgba(143, 185, 150, .7);
+  transition: filter .2s ease, transform .1s ease, box-shadow .2s ease;
+}
+.btn-ink:hover { filter: brightness(1.08); box-shadow: 0 10px 26px -10px rgba(185, 211, 168, .85); }
+.btn-ink:active { transform: scale(.97); }
+
+.btn-white {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #FFFFFF; color: var(--night); font-weight: 600;
+  border-radius: 9999px; transition: background-color .2s ease;
+}
+.btn-white:hover { background: #E9ECF2; }
+
+.btn-outline-white {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #FFFFFF; font-weight: 600; border: 1.5px solid #FFFFFF;
+  border-radius: 9999px; transition: background-color .2s ease;
+}
+.btn-outline-white:hover { background: rgba(255,255,255,.15); }
+
+.circle-btn {
+  width: 2rem; height: 2rem; border-radius: 9999px;
+  border: 1.5px solid rgba(241, 245, 236, .6); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color .2s ease, color .2s ease;
+}
+.circle-btn:hover { background: var(--gold); border-color: var(--gold); color: var(--night); }
+
+/* Navbar */
+.nav-link { color: var(--ink); opacity: .85; transition: opacity .2s ease; }
+.nav-link:hover { opacity: 1; }
+.nav-link-active { opacity: 1; font-weight: 600; color: var(--gold); }
+
+.nav-search { background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .14); }
+.nav-search input::placeholder { color: rgba(241, 245, 236, .55); }
+.nav-search:focus-within { box-shadow: 0 0 0 2px rgba(185, 211, 168, .45); }
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid rgba(255, 255, 255, .10);
+  background: rgba(12, 26, 19, .6);
+}
+
+/* Halaman terang (Dasbor Klien) */
+body.page-light { background-image: none; background-color: #FFFFFF; color: var(--navy); }
+
+.navbar-pill {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-radius: 9999px;
+  border: 1px solid #FFFFFF;
+  box-shadow: 0 12px 32px rgba(46, 58, 85, 0.12);
+}

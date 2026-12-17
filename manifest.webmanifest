@@ -1,0 +1,53 @@
+{
+  "name": "RUANGPAS - Konsultan Perizinan & KKPR",
+  "short_name": "RUANGPAS",
+  "description": "Aplikasi cek kesesuaian lokasi usaha terhadap tata ruang (RTRW/RDTR) dan pendampingan pengurusan KKPR di D.I. Yogyakarta.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#13261D",
+  "theme_color": "#13261D",
+  "lang": "id",
+  "categories": ["business", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cek Lokasi Lahan",
+      "short_name": "Cek Lokasi",
+      "url": "./cek-lokasi.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Layanan & Harga",
+      "short_name": "Layanan",
+      "url": "./layanan.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Dasbor Berkas",
+      "short_name": "Dasbor",
+      "url": "./dasbor.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

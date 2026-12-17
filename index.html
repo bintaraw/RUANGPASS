@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RUANGPAS - Konsultan Perizinan &amp; Pengurusan KKPR</title>
+  
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Outfit (font utama desain baru) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Koneksi ke File CSS Terpisah -->
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/auth-dashboard.css" />
+
+  <!-- Leaflet JS untuk Citra Satelit Interaktif -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="chat-ai/chat-ai.css" />
+  <meta name="theme-color" content="#13261D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="pwa/pwa.css" />
+</head>
+<body>
+
+  <div class="page-shell max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- =====================================================================
+         NAVBAR (logo + menu + pencarian + tombol)
+    ====================================================================== -->
+    <header class="relative z-30 pt-5 pb-4">
+      <nav class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-8">
+          <a href="index.html" class="flex items-center gap-2 shrink-0" aria-label="RuangPas Beranda">
+            <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M6 19L20 8L34 19V33C34 34.1 33.1 35 32 35H8C6.9 35 6 34.1 6 33V19Z" stroke="#F1F5EC" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M12 27L18 21L22 25L31 15" stroke="#1DB954" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M25 15H31V21" stroke="#1DB954" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="13" y="28" width="4" height="7" fill="#F1F5EC"/>
+              <rect x="21" y="25" width="4" height="10" fill="#1DB954"/>
+            </svg>
+            <span class="brand-word text-[22px] leading-none">RUANG<span class="text-[#1DB954]">PAS</span></span>
+          </a>
+
+          <div class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-ink">
+            <a href="index.html" class="nav-link nav-link-active" aria-current="page">Beranda</a>
+            <a href="layanan.html" class="nav-link">Layanan</a>
+            <a href="cek-lokasi.html" class="nav-link">Cek Lokasi</a>
+            <a href="testimoni.html" class="nav-link">Testimoni</a>
+            <a href="dasbor.html" class="nav-link">Dasbor</a>
+            <a href="kontak.html" class="nav-link">Kontak</a>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Pencarian lokasi cepat: mengisi form Cek Lokasi -->
+          <form onsubmit="handleNavSearch(event)" class="hidden md:flex items-center nav-search rounded-full pl-5 pr-3 py-2 w-[260px] xl:w-[300px]">
+            <input id="navSearchInput" type="text" placeholder="Cari alamat, kawasan, atau koordinat..." class="flex-1 bg-transparent text-[13px] text-ink placeholder-slate-400 focus:outline-none" />
+            <button type="submit" aria-label="Cari" class="p-1 text-ink/70 hover:text-ink">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+            </button>
+          </form>
+
+          <button id="navLoginBtn" onclick="openAuthModal('login')" class="btn-ink text-[13px] px-5 py-2.5">
+            <span>Masuk</span>
+          </button>
+
+          <div id="navUserBadge" class="hidden items-center gap-2">
+            <a href="dasbor.html" class="inline-flex items-center gap-2 btn-ink text-[13px] px-4 py-2.5">
+              <span class="w-2 h-2 rounded-full bg-[#1DB954] animate-pulse"></span>
+              <span id="navUserName">Halo, Klien</span>
+            </a>
+            <button onclick="logoutUser()" title="Keluar Akun" class="p-2 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+            </button>
+          </div>
+
+          <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Buka Menu" class="lg:hidden p-2.5 rounded-full text-ink hover:bg-white/10 transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenu" class="hidden lg:hidden mt-3 glass-dark rounded-3xl p-5">
+        <form onsubmit="handleNavSearch(event); toggleMobileMenu();" class="flex md:hidden items-center nav-search rounded-full pl-4 pr-2 py-2 mb-4">
+          <input id="navSearchInputMobile" type="text" placeholder="Cari alamat atau koordinat..." class="flex-1 bg-transparent text-sm text-ink focus:outline-none" />
+          <button type="submit" aria-label="Cari" class="p-1 text-slate-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+          </button>
+        </form>
+        <div class="flex flex-col space-y-2 text-sm font-medium text-ink">
+          <a href="index.html" class="py-1.5 text-[#B9D3A8] font-semibold">Beranda</a>
+          <a href="layanan.html" class="py-1.5">Layanan</a>
+          <a href="cek-lokasi.html" class="py-1.5">Cek Lokasi</a>
+          <a href="testimoni.html" class="py-1.5">Testimoni</a>
+          <a href="dasbor.html" class="py-1.5">Dasbor</a>
+          <a href="kontak.html" class="py-1.5">Kontak</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         HERO: GAMBAR BESAR + JUDUL RAKSASA
+    ====================================================================== -->
+    <section id="beranda" class="hero-card relative overflow-hidden rounded-[28px] min-h-[480px] sm:min-h-[540px] lg:h-[560px] flex items-center">
+      <!-- Background Hero bertema terang modern dengan maskot -->
+      <div class="absolute inset-0 hero-mascot-bg"></div>
+      <div class="absolute inset-0 hero-overlay"></div>
+
+      <div class="relative z-10 w-full h-full grid grid-cols-1 lg:grid-cols-12 items-center gap-6 px-6 sm:px-12 lg:px-[7%] py-10 lg:py-0">
+        <!-- Kolom Kiri: Judul & CTA -->
+        <div class="lg:col-span-7 flex flex-col justify-center">
+          <h1 class="hero-title text-white">
+            RUANGPAS<sup class="hero-sup">KKPR</sup>
+          </h1>
+          <p class="mt-3 max-w-[480px] text-[13px] sm:text-[15px] leading-relaxed text-white/95 font-light">
+            Periksa kesesuaian lokasi usaha dengan rencana tata ruang sebelum membeli atau menyewa, lalu kami dampingi sampai KKPR terbit.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="cek-lokasi.html" class="btn-white text-[12px] sm:text-[13px] px-5 py-2.5">Cek Lokasi Sekarang</a>
+            <a href="layanan.html" class="btn-outline-white text-[12px] sm:text-[13px] px-5 py-2.5">Lihat Layanan</a>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Maskot RuangPas -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end items-center">
+          <div class="hero-mascot-frame relative w-[250px] sm:w-[310px] lg:w-[380px] aspect-square rounded-[24px] overflow-hidden shadow-2xl border border-white/25 bg-[#F4F8FA]">
+            <img src="img/maskot%20ruangpas.jpeg" alt="Maskot RuangPas - Konsultan Perizinan &amp; Pengurusan KKPR" class="w-full h-full object-cover object-center" />
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =====================================================================
+         MENGAPA RUANGPAS (teks + statistik kiri, kartu fitur kanan)
+    ====================================================================== -->
+    <section id="mengapa-kami" class="py-16 sm:py-20 lg:px-[5%]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7">
+          <h2 class="text-[22px] sm:text-[26px] font-semibold text-ink leading-snug max-w-[520px]">
+            Mengapa Ratusan Pelaku Usaha Memilih RuangPas untuk Perizinan Lokasinya
+          </h2>
+          <p class="mt-4 text-[14px] text-muted leading-relaxed max-w-[520px]">
+            Dari pengecekan titik lahan hingga penerbitan KKPR, kami membuat proses tata ruang lebih mudah, aman, dan jelas, sehingga investasi Anda berjalan tertib dan berkelanjutan.
+          </p>
+          <div class="mt-5 flex items-center gap-4 text-ink">
+            <a href="https://www.instagram.com/ruangpas_official/?utm_source=ig_web_button_share_sheet" target="_blank" rel="noopener noreferrer" aria-label="Instagram RuangPas" class="hover:opacity-70">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            </a>
+            <a href="https://wa.me/6282136798036" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp RuangPas" class="hover:opacity-70">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.76.459 3.479 1.331 4.996L2 22l5.188-1.361a9.926 9.926 0 0 0 4.843 1.258h.004c5.515 0 9.968-4.453 9.968-9.969 0-2.663-1.037-5.167-2.92-7.05A9.903 9.903 0 0 0 12.031 2zm0 18.215a8.23 8.23 0 0 1-4.198-1.149l-.301-.179-3.12.818.833-3.041-.196-.312a8.212 8.212 0 0 1-1.258-4.383c0-4.54 3.695-8.235 8.243-8.235a8.18 8.18 0 0 1 5.824 2.415 8.18 8.18 0 0 1 2.41 5.825c-.002 4.54-3.697 8.241-8.237 8.241zm4.516-6.166c-.247-.124-1.463-.722-1.69-.805-.226-.082-.391-.123-.556.124-.165.247-.638.805-.783.97-.144.165-.288.186-.535.062-.247-.124-1.044-.385-1.988-1.227-.735-.655-1.231-1.464-1.375-1.711-.144-.247-.015-.381.108-.504.111-.11.247-.288.371-.432.124-.144.165-.247.247-.412.082-.165.041-.309-.021-.432-.062-.124-.556-1.34-.762-1.835-.2-.482-.404-.416-.556-.424l-.474-.008a.909.909 0 0 0-.659.309c-.226.247-.865.845-.865 2.061s.886 2.391 1.009 2.556c.124.165 1.743 2.661 4.223 3.732.59.255 1.051.407 1.41.521.592.188 1.132.161 1.558.098.475-.071 1.463-.598 1.669-1.175.206-.577.206-1.072.144-1.175-.061-.103-.226-.165-.473-.288z"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@RuangPAS" target="_blank" rel="noopener noreferrer" aria-label="YouTube RuangPas" class="hover:opacity-70">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+          </div>
+
+          <!-- Statistik -->
+          <div class="mt-14 grid grid-cols-3 gap-4 max-w-[460px] text-center">
+            <div>
+              <div class="stat-icon mx-auto">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-7.75-7-12a7 7 0 1114 0c0 4.25-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              </div>
+              <p class="mt-3 text-[17px] font-semibold text-ink">5</p>
+              <p class="text-[11px] text-muted leading-tight mt-0.5">Kabupaten/Kota<br />DIY Terlayani</p>
+            </div>
+            <div>
+              <div class="stat-icon mx-auto">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/></svg>
+              </div>
+              <p class="mt-3 text-[17px] font-semibold text-ink">5 Paket</p>
+              <p class="text-[11px] text-muted leading-tight mt-0.5">Layanan dengan<br />Harga Transparan</p>
+            </div>
+            <div>
+              <div class="stat-icon mx-auto">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+              </div>
+              <p class="mt-3 text-[17px] font-semibold text-ink">24/7</p>
+              <p class="text-[11px] text-muted leading-tight mt-0.5">Cek Lokasi<br />Online</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu fitur -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M4 12l12-5v34L4 46V12zm14-5l12 5v34l-12-5V7zm14 5l12-5v34l-12 5V12z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-semibold text-white">Akses Mudah</h3>
+              <p class="mt-2 text-[11px] leading-snug text-white/85">Cek lokasi dan layanan secara online kapan saja, cukup dari peta satelit atau koordinat lahan Anda.</p>
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M24 3l17 7v12c0 11-7.3 20.4-17 23C14.3 42.4 7 33 7 22V10l17-7zm-3.5 28.5L33 19l-3-3-9.5 9.5-4.5-4.5-3 3 7.5 7.5z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-semibold text-white">Data Terpercaya</h3>
+              <p class="mt-2 text-[11px] leading-snug text-white/85">Informasi tata ruang terupdate dan akurat, mengacu pada peta RTRW dan RDTR kabupaten/kota.</p>
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M24 4C13 4 5 12.5 5 23v12c0 3.3 2.7 6 6 6h3V26H9v-3c0-8.3 6.7-15 15-15s15 6.7 15 15v3h-5v15h3c3.3 0 6-2.7 6-6V23C43 12.5 35 4 24 4z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-semibold text-white">Pendampingan Lengkap</h3>
+              <p class="mt-2 text-[11px] leading-snug text-white/85">Kami dampingi dari pengecekan lokasi hingga penerbitan KKPR, sebelum, selama, dan setelah pengajuan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =====================================================================
+         LANGKAH 1-2-3
+    ====================================================================== -->
+    <section id="langkah" class="pb-14 lg:px-[5%]">
+      <h2 class="text-[22px] sm:text-[24px] font-medium text-ink">Urus KKPR semudah 1-2-3.</h2>
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="step">
+          <span class="step-num">1</span>
+          <div>
+            <h3 class="text-[16px] font-medium text-ink">Cek Lokasi Anda</h3>
+            <p class="mt-1.5 text-[12.5px] text-muted leading-relaxed">Klik peta satelit atau ketik koordinat, pilih jenis usaha (KBLI), lalu lihat hasil kesesuaian awal.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <div>
+            <h3 class="text-[16px] font-medium text-ink">Pilih Layanan</h3>
+            <p class="mt-1.5 text-[12.5px] text-muted leading-relaxed">Ambil paket yang direkomendasikan sesuai hasil cek, dengan harga yang jelas sejak awal.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <div>
+            <h3 class="text-[16px] font-medium text-ink">KKPR Terbit</h3>
+            <p class="mt-1.5 text-[12.5px] text-muted leading-relaxed">Tim kami menyiapkan berkas dan mengawal pengajuan di OSS sampai KKPR Anda terbit.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- =====================================================================
+         CTA WHATSAPP
+    ====================================================================== -->
+    <section id="kontak" class="lg:px-[5%] pb-14">
+      <div class="feature-big rounded-[18px] p-7 sm:p-9 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+          <h2 class="text-[22px] sm:text-[24px] font-semibold text-white">Masih ragu dengan lokasi usaha Anda?</h2>
+          <p class="text-[13px] text-white/85 mt-1">Hubungi kami untuk informasi lebih lanjut atau konsultasi gratis.</p>
+        </div>
+        <a href="https://wa.me/6282136798036?text=Halo%20RuangPas%2C%20saya%20ingin%20konsultasi%20gratis%20terkait%20pengurusan%20KKPR." target="_blank" rel="noopener noreferrer" class="btn-ink text-[13px] px-6 py-3 shrink-0">
+          Hubungi via WhatsApp
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER
+  ====================================================================== -->
+  <footer class="site-footer">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <a href="index.html" class="brand-word text-[20px] leading-none">RUANG<span class="text-[#1DB954]">PAS</span></a>
+      <p class="text-[12px] text-muted text-center">&copy; 2026 RuangPas. Lokasi Tepat, Izin Cepat, Usaha Aman.</p>
+      <div class="flex items-center gap-4 text-ink">
+        <a href="https://www.instagram.com/ruangpas_official/?utm_source=ig_web_button_share_sheet" target="_blank" rel="noopener noreferrer" aria-label="Instagram RuangPas" class="hover:opacity-70">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="https://www.youtube.com/@RuangPAS" target="_blank" rel="noopener noreferrer" aria-label="YouTube RuangPas" class="hover:opacity-70">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+  <!-- =====================================================================
+       MODALS
+  ====================================================================== -->
+  <!-- MODAL 1: HASIL CEK KESESUAIAN -->
+  <div id="zoningResultModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 modal-animate">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="resultIconWrapper" class="w-12 h-12 rounded-2xl bg-[#E8F8EE] text-[#1DB954] flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <span id="resultBadge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E8F8EE] text-[#1DB954]">SESUAI (RDTR TERINTEGRASI)</span>
+            <h3 class="text-lg font-semibold text-[#2E3A55] mt-1">Hasil Analisis Awal Tata Ruang</h3>
+          </div>
+        </div>
+        <button onclick="closeModal('zoningResultModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="mt-5 bg-[#F7FBFE] rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm border border-sky-100">
+        <div class="flex justify-between gap-2"><span class="text-slate-500 font-medium">Wilayah / Kab:</span><span id="resRegion" class="font-bold text-[#2E3A55] text-right">Daerah Istimewa Yogyakarta</span></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500 font-medium">Lokasi / Koordinat:</span><span id="resLocation" class="font-bold text-[#2E3A55] text-right">-</span></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500 font-medium">Rencana Usaha:</span><span id="resBusiness" class="font-bold text-[#2E3A55] text-right">-</span></div>
+        <div class="flex justify-between gap-2 pt-2 border-t border-slate-200/70"><span class="text-slate-500 font-medium">Zona Peruntukan:</span><span id="resZone" class="font-semibold text-[#1DB954] text-right">Zona Perdagangan &amp; Jasa (K-1)</span></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500 font-medium">Rekomendasi Layanan:</span><span id="resRecommendation" class="font-bold text-[#2E3A55] text-right">Pendampingan Konfirmasi KKPR</span></div>
+      </div>
+
+      <p id="resNotes" class="mt-3 text-xs text-slate-600 leading-relaxed"></p>
+
+      <div class="mt-6 flex flex-col sm:flex-row gap-3">
+        <button onclick="proceedToRecommendedService()" class="flex-1 bg-[#1DB954] hover:bg-[#179b45] text-white font-bold text-sm py-3 px-5 rounded-full shadow-md transition-all">Lanjut Pengurusan Layanan</button>
+        <button onclick="closeModal('zoningResultModal')" class="bg-slate-100 hover:bg-slate-200 text-[#2E3A55] font-bold text-sm py-3 px-5 rounded-full transition-all">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PEMESANAN LAYANAN -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 modal-animate">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="inline-block bg-[#EBF6FC] text-[#2E3A55] text-[11px] font-bold px-2.5 py-0.5 rounded-full">Formulir Pemesanan Layanan</span>
+          <h3 id="orderServiceName" class="text-xl font-semibold text-[#2E3A55] mt-1.5">Cek Kesesuaian Cepat</h3>
+          <p id="orderServicePrice" class="text-lg font-semibold text-[#1DB954]">Rp350.000</p>
+        </div>
+        <button onclick="closeModal('orderModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <p id="orderServiceDesc" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
+      <form onsubmit="submitOrderForm(event)" class="mt-4 space-y-3">
+        <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Nama Lengkap / Perusahaan</label><input id="orderClientName" type="text" required placeholder="Contoh: Budi Santoso / PT Maju Jaya" class="ruangpas-input" /></div>
+        <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Nomor WhatsApp Aktif</label><input id="orderClientPhone" type="tel" required placeholder="Contoh: 081234567890" class="ruangpas-input" /></div>
+        <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Alamat / Titik Koordinat Lahan</label><input id="orderClientLocation" type="text" required placeholder="Contoh: Jl. Kaliurang Km 8, Sleman" class="ruangpas-input" /></div>
+        <button type="submit" class="w-full mt-2 bg-[#2E3A55] hover:bg-[#1F2940] text-white font-bold text-sm py-3.5 rounded-full shadow-md transition-all">Kirim Pesanan &amp; Konsultasi via WhatsApp</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: AUTENTIKASI (LOGIN, BUAT AKUN, LUPA PASSWORD) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 my-8 modal-animate">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-[#E8F8EE] text-[#1DB954] flex items-center justify-center font-semibold text-sm">RP</div>
+          <h3 id="authModalTitle" class="text-xl font-semibold text-[#2E3A55]">Masuk Akun RuangPas</h3>
+        </div>
+        <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div id="authTabs" class="grid grid-cols-2 bg-[#F4F8FB] p-1 rounded-2xl mb-5 text-xs font-bold">
+        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl bg-white text-[#2E3A55] shadow-sm transition-all">Masuk Akun</button>
+        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-slate-500 hover:text-[#2E3A55] transition-all">Buat Akun Baru</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+        <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Email atau Nomor WhatsApp</label><input id="loginIdentifier" type="text" required placeholder="budi@usahaanda.co.id / 08123456789" class="ruangpas-input" /></div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-[#2E3A55]">Kata Sandi</label>
+            <button type="button" onclick="switchAuthTab('forgot')" class="text-[11px] font-bold text-[#2E3A55] hover:underline">Lupa Kata Sandi?</button>
+          </div>
+          <div class="relative">
+            <input id="loginPassword" type="password" required placeholder="Masukkan kata sandi" class="ruangpas-input pr-12" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#2E3A55] text-xs font-bold">Lihat</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer"><input type="checkbox" checked class="rounded text-[#1DB954]" /><span>Ingat sesi saya</span></label>
+          <button type="button" onclick="fillDemoAccount()" class="text-[#1DB954] font-bold hover:underline">Isi Akun Demo</button>
+        </div>
+        <button type="submit" class="w-full bg-[#2E3A55] hover:bg-[#1F2940] text-white font-bold text-sm py-3.5 rounded-full shadow-md transition-all">Masuk ke Dasbor Klien</button>
+      </form>
+
+      <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Nama Lengkap *</label><input id="regName" type="text" required placeholder="Budi Santoso" class="ruangpas-input" /></div>
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">No. WhatsApp *</label><input id="regPhone" type="tel" required placeholder="081234567890" class="ruangpas-input" /></div>
+        </div>
+        <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Alamat Email *</label><input id="regEmail" type="email" required placeholder="budi@perusahaan.com" class="ruangpas-input" /></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Nama Usaha / PT / CV</label><input id="regCompany" type="text" placeholder="CV Jogja Berkah" class="ruangpas-input" /></div>
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Nomor NIB (Opsional)</label><input id="regNib" type="text" placeholder="13 digit NIB OSS" class="ruangpas-input" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Kata Sandi *</label><input id="regPassword" type="password" required minlength="6" placeholder="Min. 6 karakter" class="ruangpas-input" /></div>
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Ulangi Sandi *</label><input id="regPasswordConfirm" type="password" required minlength="6" placeholder="Konfirmasi sandi" class="ruangpas-input" /></div>
+        </div>
+        <button type="submit" class="w-full mt-1 bg-[#1DB954] hover:bg-[#179b45] text-white font-bold text-sm py-3 rounded-full shadow-md transition-all">Daftar &amp; Buat Akun Sekarang</button>
+      </form>
+
+      <form id="forgotForm" onsubmit="handleForgotPasswordSubmit(event)" class="hidden space-y-3.5">
+        <p class="text-xs text-slate-600 leading-relaxed">Masukkan email atau nomor WhatsApp terdaftar untuk menerima kode verifikasi (OTP).</p>
+        <div>
+          <label class="block text-xs font-bold text-[#2E3A55] mb-1">Email / No. WhatsApp Terdaftar</label>
+          <div class="flex gap-2">
+            <input id="forgotEmail" type="text" required placeholder="budi@perusahaan.com" class="ruangpas-input" />
+            <button type="button" onclick="sendResetOtp()" class="bg-[#2E3A55] hover:bg-[#2E3A55] text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">Kirim OTP</button>
+          </div>
+        </div>
+        <div id="otpResetStep" class="hidden space-y-3 pt-2 border-t border-slate-100">
+          <div class="bg-[#E8F8EE] text-[#2E3A55] text-[11px] font-semibold p-2.5 rounded-xl">Kode OTP simulasi Anda: <strong class="text-[#1DB954] tracking-widest">482910</strong></div>
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Masukkan 6 Digit Kode OTP</label><input id="forgotOtpInput" type="text" maxlength="6" placeholder="482910" class="ruangpas-input" /></div>
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Kata Sandi Baru</label><input id="forgotNewPassword" type="password" minlength="6" placeholder="Minimal 6 karakter" class="ruangpas-input" /></div>
+          <button type="submit" class="w-full bg-[#2E3A55] hover:bg-[#1F2940] text-white font-bold text-sm py-3 rounded-full shadow-md transition-all">Simpan Kata Sandi Baru</button>
+        </div>
+        <button type="button" onclick="switchAuthTab('login')" class="w-full text-center text-xs font-bold text-slate-500 hover:text-[#2E3A55] pt-1">&larr; Kembali ke Halaman Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: LAPORAN ANALISIS POTENSI WILAYAH -->
+  <div id="spatialReportModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 modal-animate">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="inline-block bg-[#EBF6FC] text-[#2E3A55] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">CONTOH DATA SPASIAL &amp; DEMOGRAFI</span>
+          <h3 class="text-xl font-semibold text-[#2E3A55] mt-1">Laporan Analisis Potensi Wilayah</h3>
+        </div>
+        <button onclick="closeModal('spatialReportModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mt-5 text-center">
+        <div class="bg-[#F7FBFE] p-3.5 rounded-2xl border border-sky-100"><p class="text-[11px] text-slate-500 font-semibold">Kepadatan Radius 2km</p><p class="text-lg font-semibold text-[#2E3A55] mt-1">18.450</p><p class="text-[10px] text-[#1DB954] font-bold">Jiwa / km&sup2; (Tinggi)</p></div>
+        <div class="bg-[#F7FBFE] p-3.5 rounded-2xl border border-sky-100"><p class="text-[11px] text-slate-500 font-semibold">Kompetitor Sejenis</p><p class="text-lg font-semibold text-[#2E3A55] mt-1">7 Unit</p><p class="text-[10px] text-amber-600 font-bold">Persaingan Moderat</p></div>
+        <div class="bg-[#E8F8EE] p-3.5 rounded-2xl border border-emerald-200"><p class="text-[11px] text-slate-600 font-semibold">Skor Kelayakan</p><p class="text-lg font-semibold text-[#1DB954] mt-1">88 / 100</p><p class="text-[10px] text-[#2E3A55] font-bold">Sangat Direkomendasikan</p></div>
+      </div>
+      <div class="mt-4 bg-slate-50 rounded-2xl p-4 text-xs text-slate-600 space-y-1.5">
+        <p><strong class="text-[#2E3A55]">Aksesibilitas:</strong> Berjarak 350m dari jalan arteri primer, mendukung lalu lintas kendaraan roda 4 &amp; logistik.</p>
+        <p><strong class="text-[#2E3A55]">Ketentuan Intensitas (RDTR):</strong> KDB Maksimal 60%, KLB 1.8, KDH Minimal 20%.</p>
+      </div>
+      <div class="mt-6 flex gap-3">
+        <button onclick="closeModal('spatialReportModal'); openOrderModal('Analisis Potensi & Rekomendasi Lokasi', 'Rp1.500.000', 'Laporan lengkap demografi, peta kompetisi, dan analisis zonasi RDTR.');" class="flex-1 bg-[#2E3A55] hover:bg-[#2E3A55] text-white font-bold text-xs sm:text-sm py-3 rounded-full">Pesan Laporan Lengkap Lokasi Saya</button>
+        <button onclick="closeModal('spatialReportModal')" class="bg-slate-100 hover:bg-slate-200 text-[#2E3A55] font-bold text-xs sm:text-sm px-5 py-3 rounded-full">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: BUAT JANJI KONSULTASI -->
+  <div id="appointmentModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 modal-animate">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="inline-block bg-[#FEF6E7] text-amber-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">SESI KONSULTASI AHLI PLANOLOGI</span>
+          <h3 class="text-xl font-semibold text-[#2E3A55] mt-1">Buat Janji Konsultasi</h3>
+        </div>
+        <button onclick="closeModal('appointmentModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <form onsubmit="submitAppointmentForm(event)" class="mt-4 space-y-3">
+        <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Nama Lengkap</label><input id="aptName" type="text" required placeholder="Nama Anda" class="ruangpas-input" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Tanggal Konsultasi</label><input id="aptDate" type="date" required class="ruangpas-input" /></div>
+          <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Metode Pertemuan</label><select id="aptMethod" class="ruangpas-input"><option value="Online (Zoom / Google Meet)">Online (Zoom / Meet)</option><option value="Tatap Muka Kantor Yogyakarta">Kantor Yogyakarta</option><option value="Survei Lapangan Bersama">Survei Lapangan</option></select></div>
+        </div>
+        <div><label class="block text-xs font-bold text-[#2E3A55] mb-1">Topik Permasalahan Tata Ruang</label><textarea id="aptTopic" rows="2" required placeholder="Contoh: Lahan sawah dekat jalan kabupaten untuk gudang logistik..." class="ruangpas-input"></textarea></div>
+        <button type="submit" class="w-full bg-[#2E3A55] hover:bg-[#2E3A55] text-white font-bold text-sm py-3 rounded-full shadow-md transition-all">Konfirmasi Jadwal Konsultasi</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-[#2E3A55] text-white text-xs sm:text-sm font-semibold px-5 py-3.5 rounded-2xl shadow-xl border border-white/10 max-w-sm">
+    <span id="toastMessage">Pesan notifikasi</span>
+  </div>
+
+  <!-- Koneksi ke File JavaScript Terpisah -->
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/desain.js"></script>
+  <script src="chat-ai/chat-ai-data.js"></script>
+  <script src="chat-ai/chat-ai.js"></script>
+  <script src="pwa/pwa.js"></script>
+</body>
+</html>

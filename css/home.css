@@ -1,0 +1,211 @@
+/* =====================================================================
+   RUANGPAS - Halaman Beranda (layout mengikuti desain)
+   ===================================================================== */
+
+/* Hero */
+.hero-mascot-bg {
+  background:
+    radial-gradient(90% 100% at 85% 50%, rgba(244, 248, 250, 0.92) 0%, rgba(226, 238, 242, 0.55) 45%, rgba(19, 38, 29, 0.1) 100%),
+    linear-gradient(115deg, rgba(19, 38, 29, 0.92) 0%, rgba(30, 59, 45, 0.85) 52%, rgba(235, 243, 246, 0.95) 100%),
+    url('../img/maskot%20ruangpas.jpeg') right center / contain no-repeat;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.hero-overlay {
+  background:
+    linear-gradient(90deg, rgba(15, 28, 22, 0.78) 0%, rgba(15, 28, 22, 0.45) 52%, rgba(15, 28, 22, 0.05) 100%);
+}
+
+.hero-mascot-frame {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.hero-mascot-frame:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 0 22px 45px rgba(10, 22, 16, 0.38);
+}
+
+.hero-title {
+  font-weight: 900;
+  font-size: clamp(2.5rem, 6.2vw, 5.4rem);
+  line-height: .95;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, .28);
+}
+
+.hero-sup {
+  font-size: clamp(.7rem, 1.2vw, .95rem);
+  font-weight: 700;
+  letter-spacing: .08em;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.2em;
+  margin-left: .4em;
+}
+
+/* Statistik */
+.stat-icon {
+  width: 2.6rem; height: 2.6rem; border-radius: 9999px;
+  background: linear-gradient(135deg, var(--gold), var(--coral)); color: var(--night);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Kartu fitur biru keabuan */
+.feature-card {
+  display: flex; gap: 1.25rem; align-items: flex-start;
+  background: linear-gradient(120deg, rgba(36, 68, 52, .88) 0%, rgba(58, 98, 74, .8) 55%, rgba(122, 160, 120, .6) 100%);
+  border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
+  padding: .7rem 1.4rem .9rem .7rem;
+  transition: transform .25s ease, background-color .25s ease;
+}
+.feature-card:hover { transform: translateY(-3px); border-color: rgba(185, 211, 168, .6); }
+
+.feature-icon {
+  width: 4.6rem; height: 4.6rem; flex-shrink: 0;
+  border-radius: 12px; background: #F1F5EC; color: var(--plum);
+  display: flex; align-items: center; justify-content: center;
+}
+.feature-icon svg { width: 3rem; height: 3rem; }
+
+.feature-big {
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(185, 211, 168, .3) 0%, rgba(185, 211, 168, 0) 55%),
+    linear-gradient(135deg, #1E3B2D 0%, #2F5642 55%, #5E8A66 100%);
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+
+/* Panel abu-abu */
+.panel-gray {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Kartu layanan bergaya kartu destinasi */
+.service-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * 1rem) / 4);
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.service-track::-webkit-scrollbar { display: none; }
+
+@media (max-width: 1023px) {
+  .service-track { grid-auto-columns: calc((100% - 1rem) / 2); }
+}
+@media (max-width: 639px) {
+  .service-track { grid-auto-columns: 78%; }
+}
+
+.service-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(10,16,30,.85) 100%),
+    var(--img, none) center / cover no-repeat,
+    linear-gradient(160deg, #6E8F7A, #3E5A6E);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.service-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(46, 58, 85, .25); }
+
+.price-chip {
+  position: absolute; top: .9rem; right: .9rem;
+  background: rgba(255,255,255,.85);
+  color: var(--navy);
+  font-size: 10px; border-radius: 9999px; padding: .2rem .65rem;
+}
+.price-chip b { font-weight: 600; }
+
+.service-info {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 0 1rem 1rem;
+  color: #FFFFFF;
+}
+.service-info h3 { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.service-info .meta { font-size: 10.5px; color: rgba(255,255,255,.85); margin-top: .2rem; }
+.service-info .sep { margin: 0 .25rem; opacity: .7; }
+.service-info .star { color: #FBBF24; }
+.service-info .pin { color: #EF4444; font-size: 9px; margin-right: .25rem; }
+
+/* Kartu gambar Fitur Tambahan */
+.photo-card {
+  position: relative;
+  display: flex; flex-direction: column;
+  min-height: 260px;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 1.1rem;
+  background:
+    linear-gradient(180deg, rgba(10,16,30,.15) 0%, rgba(10,16,30,.35) 45%, rgba(10,16,30,.8) 100%),
+    var(--img, none) var(--pos, center) / cover no-repeat,
+    linear-gradient(160deg, #6E8F7A, #3E5A6E);
+  transition: transform .3s ease;
+}
+.photo-card:hover { transform: translateY(-4px); }
+
+.photo-icon {
+  width: 2.4rem; height: 2.4rem; border-radius: 9999px;
+  background: rgba(255,255,255,.3); color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+/* Langkah 1-2-3 */
+.step { display: flex; gap: 1rem; align-items: flex-start; }
+.step-num {
+  width: 2.6rem; height: 2.6rem; flex-shrink: 0;
+  border-radius: 9999px; border: 2px solid var(--gold);
+  border-left-color: transparent; border-right-color: transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; color: var(--gold);
+}
+
+/* Peta Leaflet di dalam kartu */
+#satelliteMap { border-radius: 18px; }
+
+/* Carousel Testimoni */
+.testimonial-viewport { overflow: hidden; cursor: grab; user-select: none; }
+.testimonial-viewport:active { cursor: grabbing; }
+.testimonial-track {
+  display: flex;
+  gap: 1.25rem;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* Judul banner halaman */
+.page-title {
+  font-weight: 800;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+}
+
+/* Banner Halaman Sub-halaman dengan Maskot */
+.subpage-hero-bg {
+  background:
+    radial-gradient(65% 95% at 82% 55%, rgba(185, 211, 168, 0.24) 0%, rgba(143, 185, 150, 0.10) 45%, rgba(19, 38, 29, 0) 75%),
+    linear-gradient(115deg, rgba(16, 33, 25, 0.94) 0%, rgba(28, 56, 42, 0.88) 55%, rgba(44, 74, 58, 0.82) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.subpage-hero-mascot {
+  filter: drop-shadow(0 16px 28px rgba(10, 22, 16, 0.45));
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.hero-card:hover .subpage-hero-mascot {
+  transform: translateY(-4px) scale(1.02);
+  filter: drop-shadow(0 22px 34px rgba(10, 22, 16, 0.55));
+}

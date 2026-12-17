@@ -1,0 +1,107 @@
+/* =====================================================================
+   RUANGPAS - Gaya Aplikasi Android (PWA Install Banner & Bottom Nav)
+   ===================================================================== */
+
+.rp-install-banner {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: 4.75rem;
+  z-index: 38;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 18px;
+  background: rgba(19, 38, 29, 0.96);
+  border: 1px solid rgba(185, 211, 168, 0.45);
+  color: #f1f5ec;
+  box-shadow: 0 14px 30px rgba(10, 22, 16, 0.45);
+  backdrop-filter: blur(12px);
+}
+
+.rp-install-banner.rp-hidden {
+  display: none;
+}
+
+.rp-install-btn {
+  background: #1db954;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rp-install-dismiss {
+  background: transparent;
+  color: rgba(241, 245, 236, 0.7);
+  font-size: 18px;
+  line-height: 1;
+  border: none;
+  cursor: pointer;
+  padding: 0.2rem;
+}
+
+/* Navigasi Bawah Bergaya Aplikasi Android (khusus layar HP) */
+.rp-android-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 4.4rem;
+  }
+
+  .rp-chat-launcher {
+    bottom: 5rem;
+    right: 0.85rem;
+    padding: 0.45rem 0.8rem 0.45rem 0.45rem;
+  }
+
+  .rp-chat-window {
+    bottom: 9rem;
+    right: 0.85rem;
+  }
+
+  .rp-android-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 39;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: rgba(15, 31, 23, 0.96);
+    border-top: 1px solid rgba(185, 211, 168, 0.22);
+    backdrop-filter: blur(14px);
+    padding: 0.4rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom));
+  }
+
+  .rp-bnav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    color: rgba(241, 245, 236, 0.68);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 0.2rem 0;
+  }
+
+  .rp-bnav-item.active {
+    color: #1db954;
+    font-weight: 700;
+  }
+
+  .rp-bnav-item svg {
+    width: 19px;
+    height: 19px;
+  }
+}
